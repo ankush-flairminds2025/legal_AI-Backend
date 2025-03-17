@@ -28,6 +28,8 @@ if not OLLAMA_BASE_URL:
 
 # Request Models
 class QueryRequest(BaseModel):
+    domain: str
+    sub_domain: str
     model: Optional[str] = DEFAULT_MODEL
     prompt: str
     options: Optional[Dict[str, Any]] = None
@@ -141,6 +143,13 @@ def format_response(text):
     
     return html_version #return only the html string.
 
+def generate_prompt(domain: str, sub_domain: str, options: Optional[Dict[str, Any]] = None) -> str:
+    """Generates a prompt based on domain, sub-domain, and options."""
+    prompt = f"Act as a seasoned property lawyer in India specializing in real estate {domain}. Your task is to draft {sub_domain} document that adheres to Indian property laws and best legal practices.\n\nContext (Setting the Scene):\nLegal Domain: Property Law (Real Estate Transactions)\nJurisdiction: India (Adaptable to specific state laws like Karnataka, Maharashtra, etc.)\nParties Involved:\nSELLER: The absolute owner of the property\nPURCHASER: The buyer acquiring the property under specified terms\nBackground Information:\nThe SELLER is in possession of a residential/commercial property with clear and marketable title.\nThe PURCHASER has agreed to buy the property at a mutually agreed sale consideration.\nThe agreement will establish the terms of sale, payment structure, possession transfer, and legal obligations of both parties.\n\nObjective (Defining the Task):\nDraft a legally sound and comprehensive Agreement for Sale between a seller and a purchaser.\nEnsure that the document:\nClearly defines the sale consideration, advance payment, and balance payment terms.\nOutlines the obligations of the seller, including delivering a clear title, obtaining necessary permissions, and ensuring no encumbrances.\nSpecifies the rights of the purchaser, including the ability to assign or nominate another party.\nIncludes indemnity clauses, dispute resolution terms, and provisions for specific performance in case of breach.\n\nFormat (Specifying the Output Structure):\nUse formal legal language with precise legal terminology.\nThe document should include:\nTitle: \"Agreement for Sale\"\nIntroductory Clauses: Identifying the seller, purchaser, and property details.\nRecitals: Providing background on ownership, encumbrances, and agreement to sell.\nMain Clauses:\nSale consideration and payment structure\nPossession and execution of the Sale Deed\nSeller’s warranties and title assurance\nBuyer’s rights and obligations\nDispute resolution mechanism\nIndemnity and liabilities\nStamp duty and registration charges\nSchedule of Property: Describing property dimensions, boundaries, and building details.\nSignatures & Witnesses Section: Ensuring legal enforceability.\n\nAdditional Considerations:\nEnsure that possession transfer conditions comply with The Transfer of Property Act, 1882.\nInclude necessary state-specific stamp duty and registration requirements (e.g., Karnataka Stamp Act, 1957).\nThe agreement must be structured in a clear, clause-based format to avoid ambiguity and legal disputes.\nDeliver a legally binding draft that meets these specifications."
+    if options:
+        prompt += f"Options: {options}. "
+    return prompt
+
 # API Routes
 @app.get("/")
 def root():
@@ -150,9 +159,12 @@ def root():
 @app.post("/query")
 def query(request: QueryRequest):
     try:
+        
+        prompt = generate_prompt(request.domain, request.sub_domain, request.options)
+
         payload = {
             "model": DEFAULT_MODEL,
-            "prompt": request.prompt,
+            "prompt": prompt,
             "stream": False
         }
         
