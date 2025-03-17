@@ -6,17 +6,25 @@ import re
 import json
 import html
 from typing import Optional, Dict, Any, List
+from dotenv import load_dotenv
+
+load_dotenv()
+
 
 # Create FastAPI app
 app = FastAPI(
     title="Ollama API Integration",
     description="A FastAPI service to interact with Ollama models",
-    version="1.0.0"
+    version="1.0.1"
 )
 
 # Constants
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-DEFAULT_MODEL = os.getenv("DEFAULT_MODEL", "llama3")
+OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL")
+DEFAULT_MODEL = os.getenv("DEFAULT_MODEL")
+
+if not OLLAMA_BASE_URL:
+    raise ValueError("OLLAMA_BASE_URL is not set. Please set it in the environment variables or .env file.")
+
 
 # Request Models
 class QueryRequest(BaseModel):
@@ -143,7 +151,7 @@ def root():
 def query(request: QueryRequest):
     try:
         payload = {
-            "model": request.model,
+            "model": DEFAULT_MODEL,
             "prompt": request.prompt,
             "stream": False
         }
