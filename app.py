@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import requests
 import os
@@ -16,6 +17,14 @@ app = FastAPI(
     title="Ollama API Integration",
     description="A FastAPI service to interact with Ollama models",
     version="1.0.1"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Allows all origins
+    allow_credentials=True,
+    allow_methods=["*"],  # Allows all methods
+    allow_headers=["*"],  # Allows all headers
 )
 
 # Constants
@@ -197,12 +206,12 @@ def generate_prompt(domain: str, sub_domain: str, options: Optional[Dict[str, An
 
 # API Routes
 @app.get("/")
-def root():
+async def root():
     """Root endpoint that provides basic API information"""
     return {"message": "Ollama API Integration", "docs": "/docs"}
 
 @app.post("/query")
-def query(request: QueryRequest):
+async def query(request: QueryRequest):
     try:
         
         prompt = generate_prompt(request.domain, request.sub_domain, request.options)
@@ -231,7 +240,7 @@ def query(request: QueryRequest):
         return Response(content=f"<h1>Error</h1><p>{str(e)}</p>", media_type="text/html", status_code=500)
 
 @app.get("/draft_document")
-def draft_document(request: QueryRequest):
+async def draft_document(request: QueryRequest):
     try:
         return {'response':
                 {
