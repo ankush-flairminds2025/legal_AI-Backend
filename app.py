@@ -187,6 +187,11 @@ def generate_prompt(domain: str, sub_domain: str, options: Optional[Dict[str, An
         "context_scene": "Context:\nThe Lessor (Landlord) is the lawful owner of the property, and the Lessee (Tenant) wishes to lease the premises for residential purposes.\nThe lease will commence on [Lease Start Date] for a term of [Lease Term] with an agreed monthly rent of [Monthly Rental in Number & Words].\nThe agreement must include provisions on security deposit, maintenance responsibilities, termination rights, and rent payment terms.\nThe lease should also cover utilities, repairs, alterations, entry rights, and legal compliance obligations of both parties.\n",
         "objective": "Objective:\nDraft a formal Residential Rental Agreement that ensures clarity, legal compliance, and fairness for both parties.\nThe document must outline key rights and obligations, including payment structure, termination conditions, permitted use, maintenance duties, default consequences, and security deposit terms.\nThe agreement should incorporate necessary indemnity clauses, dispute resolution mechanisms, and compliance with relevant housing regulations.\n",
         "format": "Format:\nThe agreement should follow a structured, clause-by-clause format with:\nClear headings and subheadings for each section.\nA signature block for the Lessor, Lessee, and two witnesses.\nAn annexure listing fixtures and fittings provided with the property.\nEnsure the language is precise, legally enforceable, and easy to understand while adhering to standard lease agreement conventions.\nGenerate the agreement in a formal legal tone, ensuring thoroughness and adherence to best legal practices."
+        },
+        "test":{
+            "context_scene":"write in one line the intent of legal documents",
+            "objective":"",
+            "format":""
         }
     }
 
@@ -240,7 +245,7 @@ async def query(request: QueryRequest):
         return Response(content=f"<h1>Error</h1><p>{str(e)}</p>", media_type="text/html", status_code=500)
 
 @app.get("/draft_document")
-async def draft_document(request: QueryRequest):
+async def draft_document():
     try:
         return {'response':
                 {
