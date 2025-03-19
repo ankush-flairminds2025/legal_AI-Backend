@@ -9,3 +9,5 @@ To check for APIs in Postman, go to Body tab and in it click on raw option in JS
   "sub_domain": "sub_domain-name",
   "prompt": "This prompt will be ignored.",
 }
+
+To test summarize_file API use swagger UI to upload the file and test for the API.
