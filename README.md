@@ -11,4 +11,4 @@ To check for APIs in Postman, go to Body tab and in it click on raw option in JS
   "prompt": "This prompt will be ignored.",
 }
 
-To test summarize_file API use swagger UI to upload the file and test for the API.
+To test the APIs which have File upload option then in postman go to body tab, then select form-data option there you may upload the file and test the file. Alternatively, you may use Swagger UI to check for APIs.
