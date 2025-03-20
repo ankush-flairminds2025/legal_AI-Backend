@@ -15,7 +15,7 @@ async def summarize_file(
     file: UploadFile = File(...),
     model: Optional[str] = Form(DEFAULT_MODEL),
     options: Optional[str] = Form(None),
-    analysis_type: str = Query("summary", enum=["summary", "intent", "legal_analysis"])
+    analysis_type: str = Form(enum=["summary", "intent", "legal_analysis"])
 ):
     try:
         content = extract_text_from_file(file)
@@ -53,9 +53,9 @@ Provide the document type in a JSON format as shown.
 
 Example Response:
 
-{
+{{
   "document_type": "Sale deed"
-}
+}}
 
 Example Use Case:
 
@@ -67,9 +67,17 @@ If the full text is too lengthy, include a concise summary that preserves key te
             {content}
             """
         elif analysis_type == "legal_analysis":
-            prompt = f"""You are a legal document specialist. I'm sending you a document for analysis.
-            Provide a detailed legal analysis of the document, including potential legal implications and compliance issues.
-            Here's the document content:
+            prompt = f"""You are an expert legal analyst specializing in Indian law, providing detailed legal analysis for lawyers. Analyze the given legal document using a structured reasoning approach (IRAC/FIRAC) based on its nature. Your response should include:
+ 
+Key Legal Element Extraction : Identify and explicitly outline the core legal elements in the document.
+Legal Reasoning : Apply expert-level legal reasoning, citing relevant case precedents, statutory provisions, and applicable legal principles.
+Conclusion & Implications : Provide a well-reasoned conclusion along with a separate section detailing the potential legal implications.
+Issue Flagging : Detect and flag any missing, inconsistent, or ambiguous information that may affect legal interpretation.
+Strategic Legal Insights : Offer possible legal strategies, arguments, or risk assessments based on the document’s content.
+
+Ensure clarity, precision, and strict adherence to Indian legal principles while maintaining a professional and structured format suitable for legal practitioners. 
+ 
+Find below the text of the uploaded document:
             {content}
             """
         
