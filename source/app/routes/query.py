@@ -22,7 +22,7 @@ async def query(request: QueryRequest):
         if request.options:
             payload["options"] = request.options
             
-        response = call_ollama_api("api/generate", method="POST", json_data=payload)
+        response = await call_ollama_api("api/generate", method="POST", json_data=payload)
         raw_response = response.get("response", "")
         
         # Format the response if requested

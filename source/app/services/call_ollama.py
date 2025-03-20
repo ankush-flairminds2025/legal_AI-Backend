@@ -3,7 +3,7 @@ import requests
 from typing import Dict
 from ..config import OLLAMA_BASE_URL
 
-def call_ollama_api(endpoint: str, method: str = "GET", json_data: Dict = None) -> Dict:
+async def call_ollama_api(endpoint: str, method: str = "GET", json_data: Dict = None) -> Dict:
     """Make request to Ollama API using requests library"""
     url = f"{OLLAMA_BASE_URL}/{endpoint}"
     
