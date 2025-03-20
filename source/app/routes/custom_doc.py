@@ -3,7 +3,7 @@ from typing import Optional
 import json
 from ..services.format_res import format_response
 from ..services.call_ollama import call_ollama_api
-from ..services.extract_text import extract_text_from_file
+from ..services.custom_prompt import customised_prompt
 from ..config import DEFAULT_MODEL
 
 router = APIRouter()
@@ -21,19 +21,14 @@ async def generate_document_format(
     try:
         sample_text = ""
         if sample_file:  # Check if sample_file was provided
-            sample_text = extract_text_from_file(sample_file)
+            sample_text = customised_prompt(sample_file)
         options_dict = json.loads(options) if options else {}
 
         prompt = f"""
         Generate a template or format for a {document_type} document.
         """
         if sample_text:
-            prompt += f"""Analyze the following sample document to understand its format and structure.
-            Based on this analysis, generate the template or format.
-
-            Sample Document format:
-            {sample_text}
-            """
+            prompt += f"""{sample_text}"""
 
         if options_dict:
             prompt += f"\nAdditional Options: {options_dict}"
