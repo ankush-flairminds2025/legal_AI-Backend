@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from source.app.routes.draft import router as draft_router
 from source.app.routes.query import router as query_router
 from source.app.routes.summary import router as summary_router
+from source.app.routes.custom_doc import router as cutom_doc_router
 from fastapi.middleware.cors import CORSMiddleware
 
 # Create FastAPI app
@@ -29,7 +30,7 @@ async def root():
 app.include_router(draft_router, prefix="/api/legal-draft")
 app.include_router(query_router, prefix="/api/query-process")
 app.include_router(summary_router, prefix="/api/summary")
-
+app.include_router(cutom_doc_router, prefix="/api/custom-doc")
 
 
 if __name__ == "__main__":

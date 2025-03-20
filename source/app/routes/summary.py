@@ -1,11 +1,11 @@
-from fastapi import APIRouter, Response, UploadFile, File, Form
+from fastapi import APIRouter, Response, UploadFile, File, Form, Query
 from fastapi.responses import JSONResponse
-import PyPDF2
 import io
 import json
 from typing import Optional, Any
 from ..services.call_ollama import call_ollama_api
 from ..services.format_res import format_response
+from ..services.extract_text import extract_text_from_file
 from ..config import DEFAULT_MODEL
 
 router = APIRouter()
@@ -14,67 +14,76 @@ router = APIRouter()
 async def summarize_file(
     file: UploadFile = File(...),
     model: Optional[str] = Form(DEFAULT_MODEL),
-    options: Optional[str] = Form(None)
+    options: Optional[str] = Form(None),
+    analysis_type: str = Query("summary", enum=["summary", "intent", "legal_analysis"])
 ):
     try:
-        # Read file content
-        file_content = await file.read()
-        content = ""
-        
+        content = extract_text_from_file(file)
         # Convert options string to dict if provided
         options_dict = json.loads(options) if options else {}
         
-        # Process based on file type
-        if file.filename.endswith('.pdf'):
-            # Process PDF file
-            pdf_file = io.BytesIO(file_content)
-            pdf_reader = PyPDF2.PdfReader(pdf_file)
-            
-            # Extract text from each page
-            for page_num in range(len(pdf_reader.pages)):
-                page = pdf_reader.pages[page_num]
-                content += page.extract_text() + "\n"
-                
-        elif file.filename.endswith(('.txt', '.md', '.html')):
-            # Process text files
-            try:
-                content = file_content.decode("utf-8")
-            except UnicodeDecodeError:
-                return JSONResponse(
-                    content={"error": "Could not decode the text file. Please check encoding."},
-                    status_code=400
-                )
-        else:
-            return JSONResponse(
-                content={"error": "Unsupported file format. Please upload a PDF, TXT, MD, or HTML file."},
-                status_code=400
-            )
-        
-        # Create prompt for summarization
-        summary_prompt = f"""You are a legal document specialist. I'm sending you a document for analysis. 
-        Please provide a comprehensive summary of the document, including:
-        1. Document type and purpose
-        2. Key parties involved
-        3. Main terms and conditions
-        4. Important dates or deadlines
-        5. Any notable clauses or provisions
-        6. Any potential legal issues or concerns
-        
-        Here's the document content:
-        {content}
-        """
+        if analysis_type == "summary":
+            prompt = f"""You are a legal document specialist. I'm sending you a document for analysis.
+            Please provide a comprehensive summary of the document, including:
+            1. Document type and purpose
+            2. Key parties involved
+            3. Main terms and conditions
+            4. Important dates or deadlines
+            5. Any notable clauses or provisions
+            6. Any potential legal issues or concerns
+            Here's the document content:
+            {content}
+            """
+        elif analysis_type == "intent":
+            prompt = f"""Analyze the provided legal document to determine its type based on content and intent.
+
+Document Text:
+
+[Text of the uploaded document. (Is it feasible?)]
+
+Analysis Instructions:
+
+Focus on keywords such as "sale," "partition," "lease," or other terms that indicate the document's purpose.
+
+Consider the structure and clauses typical of each document type, e.g., sale deeds often include transfer of ownership details.
+
+Output Format:
+
+Provide the document type in a JSON format as shown.
+
+Example Response:
+
+{
+  "document_type": "Sale deed"
+}
+
+Example Use Case:
+
+For a document detailing the transfer of property ownership, the output would be "Sale deed." For a document dividing property among heirs, it would be "Partition deed."
+
+Note:
+
+If the full text is too lengthy, include a concise summary that preserves key terms and context to aid accurate classification. The file content is: 
+            {content}
+            """
+        elif analysis_type == "legal_analysis":
+            prompt = f"""You are a legal document specialist. I'm sending you a document for analysis.
+            Provide a detailed legal analysis of the document, including potential legal implications and compliance issues.
+            Here's the document content:
+            {content}
+            """
         
         # Send to model and process response
         payload = {
             "model": model,
-            "prompt": summary_prompt,
+            "prompt": prompt,
             "stream": False
         }
         
         if options_dict:
             payload["options"] = options_dict
             
-        response = call_ollama_api("api/generate", method="POST", json_data=payload)
+        response = await call_ollama_api("api/generate", method="POST", json_data=payload)
         raw_response = response.get("response", "")
         formatted_response = format_response(raw_response)
         
