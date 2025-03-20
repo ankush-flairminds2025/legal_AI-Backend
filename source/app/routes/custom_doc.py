@@ -8,7 +8,7 @@ from ..config import DEFAULT_MODEL
 
 router = APIRouter()
 
-@router.post("/generate_document_format")
+@router.post("/generate_custom_draft")
 async def generate_document_format(
     sample_file: Optional[UploadFile] = File(None),
     document_type: str = Form(...),
