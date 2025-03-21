@@ -28,7 +28,7 @@ async def generate_document_format(
         Generate a template or format for a {document_type} document.
         """
         if sample_text:
-            prompt += f"""{sample_text}"""
+            prompt += f"""Generate a {document_type} document which has this following template: {sample_text}"""
 
         if options_dict:
             prompt += f"\nAdditional Options: {options_dict}"
