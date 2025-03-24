@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Response, UploadFile, File, Form, Query
 from fastapi.responses import JSONResponse
-import io
 import json
 from typing import Optional, Any
 from ..services.call_ollama import call_ollama_api
